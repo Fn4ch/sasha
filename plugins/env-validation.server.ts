@@ -1,23 +1,10 @@
-// Плагин для валидации переменных окружения на сервере
 export default defineNuxtPlugin(() => {
-  // Проверяем только на сервере
-  if (import.meta.server) {
-    const requiredEnvVars = [
-      'TELEGRAM_BOT_TOKEN',
-      'TELEGRAM_CHAT_ID'
-    ]
+  if (!process.env.MAX_BOT_ACCESS_TOKEN?.trim()) {
+    console.warn('Уведомления MAX недоступны: не задан MAX_BOT_ACCESS_TOKEN')
+  }
 
-    const missingVars = requiredEnvVars.filter(varName => !process.env[varName])
-
-    if (missingVars.length > 0) {
-      console.warn('⚠️  ВНИМАНИЕ: Отсутствуют переменные окружения для Telegram:')
-      missingVars.forEach(varName => {
-        console.warn(`   - ${varName}`)
-      })
-      console.warn('📖 Инструкции по настройке: см. TELEGRAM_SETUP.md')
-      console.warn('🔧 Форма обратной связи будет работать, но уведомления не будут отправляться')
-    } else {
-      console.log('✅ Все переменные окружения для Telegram настроены')
-    }
+  const chatId = Number(process.env.MAX_CHAT_ID)
+  if (!Number.isSafeInteger(chatId) || chatId === 0) {
+    console.warn('Уведомления MAX недоступны: укажите корректный числовой MAX_CHAT_ID')
   }
 })

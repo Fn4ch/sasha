@@ -15,8 +15,8 @@ REGISTRY_IMAGE ?= kao
 PROJECT_NAME ?= kao-module
 VERSION ?= latest
 VITE_S3_URL ?= 
-TELEGRAM_BOT_TOKEN ?= 
-TELEGRAM_CHAT_ID ?= 
+MAX_BOT_ACCESS_TOKEN ?=
+MAX_CHAT_ID ?=
 
 # Создание примера .env файла
 env-example:
@@ -25,9 +25,9 @@ env-example:
 		echo "# Конфигурация приложения" > .env; \
 		echo "VITE_S3_URL=https://your-s3-bucket.s3.amazonaws.com" >> .env; \
 		echo "" >> .env; \
-		echo "# Telegram Bot Configuration" >> .env; \
-		echo "TELEGRAM_BOT_TOKEN=your_bot_token_here" >> .env; \
-		echo "TELEGRAM_CHAT_ID=your_chat_id_here" >> .env; \
+		echo "# MAX Bot Configuration" >> .env; \
+		echo "MAX_BOT_ACCESS_TOKEN=your_bot_token_here" >> .env; \
+		echo "MAX_CHAT_ID=your_chat_id_here" >> .env; \
 		echo "" >> .env; \
 		echo "# Docker Configuration" >> .env; \
 		echo "APP_PORT=80" >> .env; \
@@ -41,33 +41,32 @@ env-example:
 	fi
 
 # Проверка обязательных переменных
-check-env:
+.PHONY: check-build-env
+check-build-env:
 	@echo "=== Проверка переменных окружения ==="
 	@if [ -z "$(VITE_S3_URL)" ]; then \
 		echo "❌ VITE_S3_URL не установлен"; \
 		exit 1; \
 	fi
-	@if [ -z "$(TELEGRAM_BOT_TOKEN)" ]; then \
-		echo "❌ TELEGRAM_BOT_TOKEN не установлен"; \
+
+check-env: check-build-env
+	@if [ -z "$$MAX_BOT_ACCESS_TOKEN" ]; then \
+		echo "❌ MAX_BOT_ACCESS_TOKEN не установлен"; \
 		exit 1; \
 	fi
-	@if [ -z "$(TELEGRAM_CHAT_ID)" ]; then \
-		echo "❌ TELEGRAM_CHAT_ID не установлен"; \
+	@if [ -z "$$MAX_CHAT_ID" ]; then \
+		echo "❌ MAX_CHAT_ID не установлен"; \
 		exit 1; \
 	fi
 	@echo "✅ Все обязательные переменные установлены"
 
 # Сборка Docker-образа
-build: check-env
+build: check-build-env
 	@echo "=== Сборка Docker-образа ==="
 	@echo "Образ: $(REGISTRY_IMAGE):$(VERSION)"
 	@echo "VITE_S3_URL: $(VITE_S3_URL)"
-	@echo "TELEGRAM_BOT_TOKEN: $(if $(TELEGRAM_BOT_TOKEN),установлен,не установлен)"
-	@echo "TELEGRAM_CHAT_ID: $(if $(TELEGRAM_CHAT_ID),установлен,не установлен)"
 	docker build \
 		--build-arg VITE_S3_URL="$(VITE_S3_URL)" \
-		--build-arg TELEGRAM_BOT_TOKEN="$(TELEGRAM_BOT_TOKEN)" \
-		--build-arg TELEGRAM_CHAT_ID="$(TELEGRAM_CHAT_ID)" \
 		-t $(REGISTRY_IMAGE):$(VERSION) .
 
 # Загрузка образа в реестр
@@ -90,8 +89,8 @@ up: check-env down
 		-v /home/user1/letsencrypt-lib:/var/lib/letsencrypt \
 		-v /home/user1/public:/public \
 		-e VITE_S3_URL="$(VITE_S3_URL)" \
-		-e TELEGRAM_BOT_TOKEN="$(TELEGRAM_BOT_TOKEN)" \
-		-e TELEGRAM_CHAT_ID="$(TELEGRAM_CHAT_ID)" \
+		-e MAX_BOT_ACCESS_TOKEN \
+		-e MAX_CHAT_ID \
 		--restart unless-stopped \
 		--detach \
 		$(REGISTRY_IMAGE):$(VERSION)
@@ -110,8 +109,8 @@ run: check-env
 	-v /home/user1/letsencrypt-lib:/var/lib/letsencrypt \
 	-v /home/user1/public:/public \
 	-e VITE_S3_URL="$(VITE_S3_URL)" \
-	-e TELEGRAM_BOT_TOKEN="$(TELEGRAM_BOT_TOKEN)" \
-	-e TELEGRAM_CHAT_ID="$(TELEGRAM_CHAT_ID)" \
+	-e MAX_BOT_ACCESS_TOKEN \
+	-e MAX_CHAT_ID \
 	--restart unless-stopped \
 	-d $(REGISTRY_IMAGE):$(VERSION)
 
@@ -119,8 +118,8 @@ run: check-env
 env-show:
 	@echo "=== Текущие переменные окружения ==="
 	@echo "VITE_S3_URL: $(VITE_S3_URL)"
-	@echo "TELEGRAM_BOT_TOKEN: $(if $(TELEGRAM_BOT_TOKEN),установлен,не установлен)"
-	@echo "TELEGRAM_CHAT_ID: $(if $(TELEGRAM_CHAT_ID),установлен,не установлен)"
+	@echo "MAX_BOT_ACCESS_TOKEN: $(if $(MAX_BOT_ACCESS_TOKEN),установлен,не установлен)"
+	@echo "MAX_CHAT_ID: $(if $(MAX_CHAT_ID),установлен,не установлен)"
 	@echo "APP_PORT: $(APP_PORT)"
 	@echo "REGISTRY_IMAGE: $(REGISTRY_IMAGE)"
 	@echo "PROJECT_NAME: $(PROJECT_NAME)"
@@ -214,8 +213,8 @@ info:
 	@echo ""
 	@echo "=== Переменные окружения ==="
 	@echo "VITE_S3_URL: $(if $(VITE_S3_URL),установлен,не установлен)"
-	@echo "TELEGRAM_BOT_TOKEN: $(if $(TELEGRAM_BOT_TOKEN),установлен,не установлен)"
-	@echo "TELEGRAM_CHAT_ID: $(if $(TELEGRAM_CHAT_ID),установлен,не установлен)"
+	@echo "MAX_BOT_ACCESS_TOKEN: $(if $(MAX_BOT_ACCESS_TOKEN),установлен,не установлен)"
+	@echo "MAX_CHAT_ID: $(if $(MAX_CHAT_ID),установлен,не установлен)"
 	@echo ""
 	@echo "=== Доступные команды ==="
 	@echo "make env-example - создать пример .env файла"

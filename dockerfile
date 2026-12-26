@@ -8,11 +8,7 @@ RUN yarn install --frozen-lockfile --production
 
 FROM base AS build
 ARG VITE_S3_URL
-ARG TELEGRAM_BOT_TOKEN
-ARG TELEGRAM_CHAT_ID
 ENV VITE_S3_URL=$VITE_S3_URL
-ENV TELEGRAM_BOT_TOKEN=$TELEGRAM_BOT_TOKEN
-ENV TELEGRAM_CHAT_ID=$TELEGRAM_CHAT_ID
 RUN corepack enable
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
@@ -22,12 +18,16 @@ RUN yarn build
 FROM base AS production
 WORKDIR /app
 
+# MAX_CHAT_ID и MAX_BOT_ACCESS_TOKEN передаются при запуске через docker run --env-file .env.
+# Не добавляйте токен в ARG или ENV образа.
+
 RUN apk add --no-cache nginx && \
     mkdir -p /run/nginx && \
     chown -R nginx:nginx /run/nginx
 
 # Копирование файлов приложения
 COPY --from=deps /app/node_modules ./node_modules
+RUN node -e "require('@maxhub/max-bot-api')"
 COPY --from=build /app/.output ./.output
 COPY --from=build /app/public ./public
 

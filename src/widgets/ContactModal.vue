@@ -173,7 +173,7 @@ function onPhonePaste(e: ClipboardEvent) {
 // Типы для ответа API
 interface ApiSuccessResponse {
   success: true;
-  messageId?: number;
+  messageId?: string;
 }
 
 interface ApiErrorResponse {
