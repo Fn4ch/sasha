@@ -28,7 +28,9 @@ export default defineEventHandler(async (event) => {
     })
     return { success: true, messageId: result.body.mid }
   } catch (error) {
-    console.error('Ошибка отправки заявки в MAX:', error instanceof Error ? error.name : 'UnknownError')
+    const cause = error instanceof Error ? error.cause : undefined
+    const code = cause instanceof Error && 'code' in cause ? cause.code : undefined
+    console.error('Ошибка отправки заявки в MAX:', error instanceof Error ? error.name : 'UnknownError', code ?? '')
     return { error: 'Не удалось отправить уведомление. Пожалуйста, попробуйте позже.' }
   }
 })

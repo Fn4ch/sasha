@@ -18,6 +18,10 @@ RUN yarn build
 FROM base AS production
 WORKDIR /app
 
+# Корневой сертификат Минцифры для HTTPS-запросов к platform-api2.max.ru.
+COPY certs/russian-trusted-root-ca.pem /etc/ssl/certs/russian-trusted-root-ca.pem
+ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/russian-trusted-root-ca.pem
+
 # MAX_CHAT_ID и MAX_BOT_ACCESS_TOKEN передаются при запуске через docker run --env-file .env.
 # Не добавляйте токен в ARG или ENV образа.
 
@@ -27,7 +31,7 @@ RUN apk add --no-cache nginx && \
 
 # Копирование файлов приложения
 COPY --from=deps /app/node_modules ./node_modules
-RUN node -e "require('@maxhub/max-bot-api')"
+RUN node -e "require('@maxhub/max-bot-api'); if (!require('node:tls').getCACertificates('extra').length) throw Error('MAX CA unavailable')"
 COPY --from=build /app/.output ./.output
 COPY --from=build /app/public ./public
 
