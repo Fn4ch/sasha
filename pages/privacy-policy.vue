@@ -19,8 +19,8 @@
         <ul>
           <li><strong>Наименование:</strong> КАО Модуль</li>
           <li><strong>Юридический адрес:</strong> г. Казань, ул. Маршала Чуйкова, д. 15</li>
-          <li><strong>Телефон:</strong> +7 (960) 031-01-85</li>
-          <li><strong>Email:</strong> rusbar2008@rambler.ru</li>
+          <li><strong>Телефон:</strong> {{ contacts.phone }}</li>
+          <li><strong>Email:</strong> {{ contacts.email }}</li>
         </ul>
       </section>
 
@@ -90,8 +90,8 @@
         </ul>
         <p>
           Для реализации ваших прав направьте запрос по адресу:
-          <a href="mailto:rusbar2008@rambler.ru">rusbar2008@rambler.ru</a>
-          или по телефону <a href="tel:+79600310185">+7 (960) 031-01-85</a>.
+          <a :href="`mailto:${contacts.email}`">{{ contacts.email }}</a>
+          или по телефону <a :href="contacts.phoneHref">{{ contacts.phone }}</a>.
         </p>
       </section>
 
@@ -120,6 +120,7 @@
 </template>
 
 <script setup lang="ts">
+import { contacts } from '~/src/shared/constants/contacts'
 useSeoMeta({
   title: 'Политика конфиденциальности — КАО Модуль',
   description: 'Политика обработки персональных данных КАО Модуль. Информация о сборе, хранении и защите данных пользователей сайта kaomodul.ru.',

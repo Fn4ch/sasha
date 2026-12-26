@@ -16,7 +16,7 @@
           </div>
           <div class="contact-content">
             <h3 class="contact-label">Телефон</h3>
-            <a :href="`tel:${number2}`" class="contact-link">{{ number2 }}</a>
+            <a :href="contacts.phoneHref" class="contact-link">{{ contacts.phone }}</a>
           </div>
         </div>
         
@@ -29,7 +29,7 @@
           </div>
           <div class="contact-content">
             <h3 class="contact-label">Email</h3>
-            <a :href="`mailto:${mail}`" class="contact-link">{{ mail }}</a>
+            <a :href="`mailto:${contacts.email}`" class="contact-link">{{ contacts.email }}</a>
           </div>
         </div>
         
@@ -42,7 +42,7 @@
           </div>
           <div class="contact-content">
             <h3 class="contact-label">Адрес</h3>
-            <span class="contact-text">{{ address }}</span>
+            <span class="contact-text">{{ contacts.address }}</span>
           </div>
         </div>
       </div>
@@ -51,12 +51,7 @@
 </template>
 
 <script setup lang="ts">
-const number2 = '+7 963 123 0396'
-const mail = 'kuznetsov358881@yandex.ru'
-const address = `422605, РОССИЯ, РЕСПУБЛИКА ТАТАРСТАН
-(ТАТАРСТАН), М.Р-Н ЛАИШЕВСКИЙ, Г.П. ГОРОД
-ЛАИШЕВО, Д СТАРАЯ ПРИСТАНЬ, УЛ СТРОИТЕЛЕЙ, Д.
-7А, КВ. 1`
+import { contacts } from '~/src/shared/constants/contacts'
 </script>
 
 <style lang="scss" scoped>
@@ -323,6 +318,7 @@ const address = `422605, РОССИЯ, РЕСПУБЛИКА ТАТАРСТАН
 }
 
 .contact-link {
+  overflow-wrap: anywhere;
   color: #1976d2;
   text-decoration: none;
   font-weight: 600;

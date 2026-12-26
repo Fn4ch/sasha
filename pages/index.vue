@@ -7,6 +7,7 @@
 </template>
 
 <script setup lang="ts">
+import { contacts } from '~/src/shared/constants/contacts'
 import { ProductList, ProductInfo } from '~/src/features/Product'
 import Contacts from '~/src/widgets/Contacts.vue'
 import products from '~/src/shared/constants/products.json'
@@ -56,8 +57,8 @@ useHead({
                     name: 'КАО Модуль',
                     description,
                     url: SITE_URL,
-                    telephone: ['+7 963 123 0396'],
-                    email: 'kuznetsov358881@yandex.ru',
+                    telephone: [contacts.phone],
+                    email: contacts.email,
                     image,
                     logo: {
                         '@type': 'ImageObject',
@@ -65,23 +66,19 @@ useHead({
                     },
                     address: {
                         '@type': 'PostalAddress',
-                        streetAddress: 'ул. Маршала Чуйкова, д. 15',
-                        addressLocality: 'Казань',
-                        addressRegion: 'Республика Татарстан',
-                        postalCode: '420000',
-                        addressCountry: 'RU',
+                        ...contacts.postalAddress,
                     },
                     contactPoint: [
                         {
                             '@type': 'ContactPoint',
-                            telephone: '+7 963 123 0396',
+                            telephone: contacts.phone,
                             contactType: 'sales',
                             areaServed: 'RU',
                             availableLanguage: 'Russian',
                         },
                         {
                             '@type': 'ContactPoint',
-                            telephone: '+7 963 123 0396',
+                            telephone: contacts.phone,
                             contactType: 'customer support',
                             areaServed: 'RU',
                             availableLanguage: 'Russian',

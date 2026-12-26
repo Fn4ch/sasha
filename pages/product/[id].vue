@@ -155,6 +155,7 @@
 </template>
 
 <script setup lang="ts">
+import { contacts } from '~/src/shared/constants/contacts'
 import { ref, computed, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useProduct } from '~/src/features/Product/lib'
@@ -247,7 +248,7 @@ useHead(() => {
       '@type': 'LocalBusiness',
       name: 'КАО Модуль',
       url: 'https://kaomodul.ru',
-      telephone: '+79600310185',
+      telephone: contacts.phone,
     },
   } : null
 
